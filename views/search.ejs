@@ -251,6 +251,15 @@
                 console.error("BareMux init error:", err);
             }
 
+            const savedUrl = localStorage.getItem("url");
+            const proxyType = localStorage.getItem('proxy') || 'ultraviolet';
+            const activeTab = getActiveTab();
+
+            if (savedUrl && proxyType === 'ultraviolet' && savedUrl.startsWith(__uv$config.prefix)) {
+                frameEl.src = savedUrl;
+                input.value = activeTab.url || savedUrl;
+            }
+
             try {
                 await navigator.serviceWorker.ready;
                 const serviceworker = navigator.serviceWorker.controller ?? (await navigator.serviceWorker.ready).active;
@@ -281,19 +290,10 @@
 
                 scramjetFrame = scramjet.createFrame(frameEl);
 
-                const savedUrl = localStorage.getItem("url");
-                const proxyType = localStorage.getItem('proxy') || 'ultraviolet';
-                const activeTab = getActiveTab();
-
-                if (savedUrl) {
-                    if (proxyType === 'scramjet' || !savedUrl.startsWith(__uv$config.prefix)) {
-                        const target = savedUrl.startsWith("http") ? savedUrl : "https://example.com";
-                        scramjetFrame.go(target);
-                        input.value = target;
-                    } else {
-                        frameEl.src = savedUrl;
-                        input.value = activeTab.url || savedUrl;
-                    }
+                if (savedUrl && (proxyType === 'scramjet' || !savedUrl.startsWith(__uv$config.prefix))) {
+                    const target = savedUrl.startsWith("http") ? savedUrl : "https://example.com";
+                    scramjetFrame.go(target);
+                    input.value = target;
                 }
             } catch (error) {
                 console.error("Scramjet init error in search page:", error);

@@ -3,590 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cgLibrary</title>
-
-  <!-- Tailwind CSS v3 via CDN (self-contained, no build step) -->
+  <title>cgLibrary — Live Proxy Preview</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: [
-              '"Plus Jakarta Sans"',
-              '-apple-system',
-              'BlinkMacSystemFont',
-              '"Segoe UI"',
-              'Roboto',
-              'sans-serif',
-            ],
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    /* Animated subtle winter aurora behind the snowfall */
-    @keyframes winterGlow {
-      0%, 100% {
-        transform: translate3d(-4%, -2%, 0) scale(1);
-        opacity: 0.55;
-      }
-      50% {
-        transform: translate3d(4%, 3%, 0) scale(1.08);
-        opacity: 0.78;
-      }
-    }
-
-    .winter-aurora-1 {
-      animation: winterGlow 18s ease-in-out infinite;
-    }
-
-    .winter-aurora-2 {
-      animation: winterGlow 24s ease-in-out infinite reverse;
-    }
-
-    /* Apple/Chrome clean spinning loader */
-    @keyframes bladeFade {
-      0% { opacity: 1; }
-      100% { opacity: 0.18; }
-    }
-
-    .spinner {
-      position: relative;
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
-
-    .spinner span {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 1.75px;
-      height: 4px;
-      margin-left: -0.875px;
-      margin-top: -7.5px;
-      border-radius: 9999px;
-      background-color: currentColor;
-      transform-origin: 50% 7.5px;
-      animation: bladeFade 0.96s linear infinite;
-    }
-
-    .spinner span:nth-child(1)  { transform: rotate(0deg);   animation-delay: -0.88s; }
-    .spinner span:nth-child(2)  { transform: rotate(30deg);  animation-delay: -0.80s; }
-    .spinner span:nth-child(3)  { transform: rotate(60deg);  animation-delay: -0.72s; }
-    .spinner span:nth-child(4)  { transform: rotate(90deg);  animation-delay: -0.64s; }
-    .spinner span:nth-child(5)  { transform: rotate(120deg); animation-delay: -0.56s; }
-    .spinner span:nth-child(6)  { transform: rotate(150deg); animation-delay: -0.48s; }
-    .spinner span:nth-child(7)  { transform: rotate(180deg); animation-delay: -0.40s; }
-    .spinner span:nth-child(8)  { transform: rotate(210deg); animation-delay: -0.32s; }
-    .spinner span:nth-child(9)  { transform: rotate(240deg); animation-delay: -0.24s; }
-    .spinner span:nth-child(10) { transform: rotate(270deg); animation-delay: -0.16s; }
-    .spinner span:nth-child(11) { transform: rotate(300deg); animation-delay: -0.08s; }
-    .spinner span:nth-child(12) { transform: rotate(330deg); animation-delay:  0.00s; }
-
-    /* Hide scrollbar in horizontal tab strip */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .winter-aurora-1,
-      .winter-aurora-2 {
-        animation: none;
-      }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1322;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
   </style>
 </head>
-<body class="relative min-h-screen w-full overflow-x-hidden bg-[#0b1322] text-white font-sans flex flex-col">
+<body class="relative w-screen h-screen bg-[#0b1322] text-white overflow-hidden">
 
-  <!-- =========================================================================
-       ANIMATED CHRISTMAS SNOWING NIGHT BACKGROUND
-       ========================================================================= -->
-  <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-gradient-to-b from-[#08101e] via-[#0f1c31] to-[#15283d]">
-    <!-- Subtle festive aurora accents (evergreen + warm crimson/gold glow) -->
-    <div class="winter-aurora-1 absolute -top-[15%] left-[10%] h-[50vmax] w-[50vmax] rounded-full bg-emerald-500/12 blur-[130px]"></div>
-    <div class="winter-aurora-2 absolute top-[15%] -right-[10%] h-[46vmax] w-[46vmax] rounded-full bg-rose-500/10 blur-[130px]"></div>
-    <div class="winter-aurora-1 absolute -bottom-[20%] left-[28%] h-[42vmax] w-[42vmax] rounded-full bg-sky-400/12 blur-[120px]"></div>
-    <!-- Soft snowdrift horizon glow at bottom -->
-    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-sky-100/[0.08] to-transparent"></div>
-    <!-- Interactive HTML5 Canvas Snowfall -->
-    <canvas id="snow-canvas" class="absolute inset-0 h-full w-full"></canvas>
+  <!-- Full-Viewport Live Preview of the Working cgLibrary Proxy Server -->
+  <iframe
+    id="proxy-preview"
+    title="cgLibrary Working Proxy Preview"
+    class="w-full h-full border-none block bg-[#0b1322]"
+    allow="fullscreen; clipboard-read; clipboard-write"
+  ></iframe>
+
+  <!-- Subtle Floating Preview Target Switcher (for standalone/offline HTML viewing) -->
+  <div id="preview-controls" class="fixed bottom-3 right-3 z-50 hidden items-center gap-2 rounded-full bg-[#09101d]/85 backdrop-blur-md border border-white/15 px-3 py-1.5 text-xs text-white/80 shadow-lg">
+    <span class="text-white/55">Proxy Server:</span>
+    <select id="server-select" class="bg-transparent text-white outline-none cursor-pointer">
+      <option value="https://ais-dev-7zdhnhmxli2q7pfbg5knry-923499266509.us-east1.run.app/" class="bg-[#0f1c31]">Dev Server</option>
+      <option value="https://ais-pre-7zdhnhmxli2q7pfbg5knry-923499266509.us-east1.run.app/" class="bg-[#0f1c31]">Shared Server</option>
+      <option value="custom" class="bg-[#0f1c31]">Custom URL...</option>
+    </select>
+    <a id="open-direct-link" target="_blank" rel="noopener noreferrer" class="rounded-full bg-blue-600 hover:bg-blue-500 px-2.5 py-0.5 text-white font-medium transition-colors">
+      Open
+    </a>
   </div>
 
-  <!-- =========================================================================
-       MODERN GOOGLE / CHROME-STYLE BROWSER TAB BAR
-       ========================================================================= -->
-  <header class="relative z-20 w-full bg-[#09101d]/75 backdrop-blur-xl border-b border-white/10 px-3 pt-2">
-    <div class="flex items-end justify-between gap-2 max-w-[1440px] mx-auto">
-      <!-- Scrollable Tab Strip -->
-      <div id="tab-strip" class="no-scrollbar flex items-end gap-1 overflow-x-auto flex-1 min-w-0">
-        <!-- Tabs rendered dynamically via JS -->
-      </div>
-
-      <!-- New Tab (+) Button -->
-      <button
-        id="new-tab-btn"
-        type="button"
-        title="New Tab"
-        aria-label="Open new tab"
-        class="mb-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- =========================================================================
-       CENTERED GOOGLE-STYLE SEARCH WORKSPACE
-       ========================================================================= -->
-  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-10 sm:px-6">
-    <div class="w-full max-w-[640px] flex flex-col items-center">
-
-      <!-- Subtle festive snowflake accent above logo -->
-      <div class="mb-3 flex items-center gap-2 text-sky-200/75 text-xs font-medium tracking-wide select-none">
-        <svg class="h-3.5 w-3.5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
-        </svg>
-        <span>Winter Edition</span>
-      </div>
-
-      <!-- Google-Inspired Multi-Tone "cgLibrary" Title Right Above Search Bar -->
-      <h1 class="mb-7 text-5xl sm:text-6xl font-semibold tracking-tight select-none text-center drop-shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-        <span class="text-[#60A5FA]">c</span><span class="text-[#F87171]">g</span><span class="text-[#FBBF24]">L</span><span class="text-[#60A5FA]">i</span><span class="text-[#34D399]">b</span><span class="text-[#F87171]">r</span><span class="text-white">a</span><span class="text-white">r</span><span class="text-white">y</span>
-      </h1>
-
-      <!-- Google-Style Elevated Pill Search Bar -->
-      <form id="proxy-form" class="w-full" novalidate>
-        <div class="flex items-center w-full rounded-full bg-white/[0.96] text-slate-900 shadow-[0_12px_40px_rgba(0,0,0,0.35)] border border-white/80 px-4 py-1.5 sm:px-5 sm:py-2 transition-all duration-200 focus-within:ring-4 focus-within:ring-sky-400/35 focus-within:bg-white">
-
-          <!-- Leading Search Icon -->
-          <svg class="h-5 w-5 text-slate-400 mr-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-
-          <!-- Search / URL Input -->
-          <label for="proxy-input" class="sr-only">Enter URL or search privately</label>
-          <input
-            id="proxy-input"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Search Google or type a URL..."
-            class="w-full bg-transparent text-[15px] sm:text-base text-slate-900 placeholder:text-slate-500 focus:outline-none pr-2"
-          />
-
-          <!-- Clear Input Button -->
-          <button
-            id="clear-input-btn"
-            type="button"
-            aria-label="Clear search"
-            class="hidden mr-1.5 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-
-          <!-- Sleek Integrated "Go" Button -->
-          <button
-            id="proxy-submit-btn"
-            type="submit"
-            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] px-5 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 shadow-sm transition-all duration-150 active:scale-95 cursor-pointer"
-          >
-            <span id="go-btn-label">Go</span>
-          </button>
-        </div>
-      </form>
-
-      <!-- Active Tab Status / Connection Indicator -->
-      <div
-        id="connection-status"
-        aria-live="polite"
-        class="mt-4 flex min-h-[26px] items-center justify-center gap-2 text-sm text-sky-100/90 opacity-0 transition-opacity duration-200"
-      >
-        <div id="apple-loader" class="spinner hidden text-white" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span>
-        </div>
-        <span id="status-text" class="truncate max-w-md"></span>
-      </div>
-
-      <!-- Google-Style Circular Shortcut Tiles -->
-      <section aria-label="Quick-Access Shortcuts" class="mt-6 w-full max-w-[520px]">
-        <div class="grid grid-cols-4 gap-3 sm:gap-5">
-
-          <!-- Shortcut: Google -->
-          <button
-            type="button"
-            data-proxy-url="https://www.google.com"
-            data-proxy-name="Google"
-            class="proxy-tile group flex flex-col items-center gap-2.5 rounded-2xl p-3 transition-all duration-150 hover:bg-white/10 active:scale-95 cursor-pointer"
-          >
-            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 shadow-md transition-transform duration-150 group-hover:scale-105">
-              <svg class="h-5 w-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 12h8.5" />
-                <path d="M15.8 7.5A5.5 5.5 0 1 0 17.5 12" />
-              </svg>
-            </span>
-            <span class="text-xs sm:text-sm font-medium text-white/90 group-hover:text-white whitespace-nowrap">Google</span>
-          </button>
-
-          <!-- Shortcut: YouTube -->
-          <button
-            type="button"
-            data-proxy-url="https://www.youtube.com"
-            data-proxy-name="YouTube"
-            class="proxy-tile group flex flex-col items-center gap-2.5 rounded-2xl p-3 transition-all duration-150 hover:bg-white/10 active:scale-95 cursor-pointer"
-          >
-            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 shadow-md transition-transform duration-150 group-hover:scale-105">
-              <svg class="h-5 w-5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2.5" y="5" width="19" height="14" rx="4.5" />
-                <polygon points="10 9.5 15.5 12 10 14.5 10 9.5" fill="currentColor" stroke="none" />
-              </svg>
-            </span>
-            <span class="text-xs sm:text-sm font-medium text-white/90 group-hover:text-white whitespace-nowrap">YouTube</span>
-          </button>
-
-          <!-- Shortcut: Wikipedia -->
-          <button
-            type="button"
-            data-proxy-url="https://www.wikipedia.org"
-            data-proxy-name="Wikipedia"
-            class="proxy-tile group flex flex-col items-center gap-2.5 rounded-2xl p-3 transition-all duration-150 hover:bg-white/10 active:scale-95 cursor-pointer"
-          >
-            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 shadow-md transition-transform duration-150 group-hover:scale-105">
-              <svg class="h-5 w-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3.6 9h16.8M3.6 15h16.8" />
-                <path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" />
-              </svg>
-            </span>
-            <span class="text-xs sm:text-sm font-medium text-white/90 group-hover:text-white whitespace-nowrap">Wikipedia</span>
-          </button>
-
-          <!-- Shortcut: Reddit -->
-          <button
-            type="button"
-            data-proxy-url="https://www.reddit.com"
-            data-proxy-name="Reddit"
-            class="proxy-tile group flex flex-col items-center gap-2.5 rounded-2xl p-3 transition-all duration-150 hover:bg-white/10 active:scale-95 cursor-pointer"
-          >
-            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 shadow-md transition-transform duration-150 group-hover:scale-105">
-              <svg class="h-5 w-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <ellipse cx="12" cy="14" rx="7.5" ry="5.5" />
-                <path d="M12 8.5V5l3.5-1" />
-                <circle cx="16.5" cy="4" r="1.2" fill="currentColor" stroke="none" />
-                <circle cx="9.2" cy="13.5" r="1" fill="currentColor" stroke="none" />
-                <circle cx="14.8" cy="13.5" r="1" fill="currentColor" stroke="none" />
-              </svg>
-            </span>
-            <span class="text-xs sm:text-sm font-medium text-white/90 group-hover:text-white whitespace-nowrap">Reddit</span>
-          </button>
-
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <!-- =========================================================================
-       INLINE JAVASCRIPT: CHRISTMAS SNOWFALL + TAB MANAGER + SEARCH HANDLER
-       ========================================================================= -->
   <script>
     (() => {
-      /* -----------------------------------------------------------------------
-         1. ANIMATED CHRISTMAS SNOWFALL CANVAS
-         ----------------------------------------------------------------------- */
-      const canvas = document.getElementById('snow-canvas');
-      const ctx = canvas.getContext('2d');
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let flakes = [];
-      let width = 0;
-      let height = 0;
+      const DEV_URL = "https://ais-dev-7zdhnhmxli2q7pfbg5knry-923499266509.us-east1.run.app/";
+      const SHARED_URL = "https://ais-pre-7zdhnhmxli2q7pfbg5knry-923499266509.us-east1.run.app/";
 
-      function resizeSnow() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-        const count = Math.min(140, Math.max(55, Math.floor((width * height) / 14000)));
-        if (flakes.length === 0) {
-          for (let i = 0; i < count; i++) {
-            flakes.push(createFlake(true));
-          }
-        }
+      const frame = document.getElementById("proxy-preview");
+      const controls = document.getElementById("preview-controls");
+      const serverSelect = document.getElementById("server-select");
+      const openDirectLink = document.getElementById("open-direct-link");
+
+      function loadTarget(url) {
+        frame.src = url;
+        openDirectLink.href = url;
       }
 
-      function createFlake(randomY = false) {
-        const depth = Math.random();
-        return {
-          x: Math.random() * (width || window.innerWidth),
-          y: randomY ? Math.random() * (height || window.innerHeight) : -10,
-          r: 1.1 + depth * 2.8,
-          vy: 0.45 + depth * 1.15,
-          vx: (Math.random() - 0.5) * 0.35,
-          swayPhase: Math.random() * Math.PI * 2,
-          swaySpeed: 0.008 + Math.random() * 0.015,
-          alpha: 0.28 + depth * 0.55,
-        };
-      }
-
-      function drawSnow() {
-        ctx.clearRect(0, 0, width, height);
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          f.swayPhase += f.swaySpeed;
-          f.x += f.vx + Math.sin(f.swayPhase) * 0.35;
-          f.y += f.vy;
-
-          if (f.y > height + 8) {
-            flakes[i] = createFlake(false);
-          } else if (f.x > width + 8) {
-            f.x = -8;
-          } else if (f.x < -8) {
-            f.x = width + 8;
-          }
-
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(240, 248, 255, ${f.alpha})`;
-          ctx.fill();
-        }
-        if (!prefersReducedMotion) {
-          requestAnimationFrame(drawSnow);
-        }
-      }
-
-      resizeSnow();
-      window.addEventListener('resize', resizeSnow);
-      drawSnow();
-
-      /* -----------------------------------------------------------------------
-         2. BROWSER TAB STATE & SEARCH INTERACTION
-         ----------------------------------------------------------------------- */
-      const tabStrip = document.getElementById('tab-strip');
-      const newTabBtn = document.getElementById('new-tab-btn');
-      const form = document.getElementById('proxy-form');
-      const input = document.getElementById('proxy-input');
-      const clearBtn = document.getElementById('clear-input-btn');
-      const submitBtn = document.getElementById('proxy-submit-btn');
-      const btnLabel = document.getElementById('go-btn-label');
-      const statusBox = document.getElementById('connection-status');
-      const appleLoader = document.getElementById('apple-loader');
-      const statusText = document.getElementById('status-text');
-      const proxyTiles = document.querySelectorAll('.proxy-tile');
-
-      let tabs = [
-        { id: 'tab-1', title: 'New Tab', query: '', url: '', status: '' },
-      ];
-      let activeTabId = 'tab-1';
-      let tabCounter = 1;
-      let activeTimer = null;
-
-      function getActiveTab() {
-        return tabs.find((t) => t.id === activeTabId) || tabs[0];
-      }
-
-      function renderTabs() {
-        tabStrip.innerHTML = '';
-        tabs.forEach((tab) => {
-          const isActive = tab.id === activeTabId;
-          const tabEl = document.createElement('div');
-          tabEl.className = `group flex items-center gap-2 px-3.5 py-2 rounded-t-xl text-xs font-medium min-w-[130px] max-w-[210px] cursor-pointer transition-colors select-none border-t border-x ${
-            isActive
-              ? 'bg-white/[0.15] text-white border-white/20 shadow-[0_-4px_16px_rgba(0,0,0,0.2)]'
-              : 'bg-transparent text-white/65 border-transparent hover:bg-white/[0.07] hover:text-white/90'
-          }`;
-
-          // Snowflake/Globe tab icon
-          const icon = document.createElement('span');
-          icon.className = `h-2 w-2 rounded-full shrink-0 ${
-            tab.url ? 'bg-emerald-400' : 'bg-sky-300/80'
-          }`;
-
-          const title = document.createElement('span');
-          title.className = 'truncate flex-1';
-          title.textContent = tab.title || 'New Tab';
-
-          const closeBtn = document.createElement('button');
-          closeBtn.type = 'button';
-          closeBtn.setAttribute('aria-label', `Close ${tab.title}`);
-          closeBtn.className = `p-0.5 rounded-full text-white/50 hover:text-white hover:bg-white/20 transition-opacity ${
-            isActive ? 'opacity-80' : 'opacity-0 group-hover:opacity-80'
-          }`;
-          closeBtn.innerHTML =
-            '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-
-          closeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeTab(tab.id);
-          });
-
-          tabEl.addEventListener('click', () => switchTab(tab.id));
-          tabEl.appendChild(icon);
-          tabEl.appendChild(title);
-          tabEl.appendChild(closeBtn);
-          tabStrip.appendChild(tabEl);
-        });
-      }
-
-      function syncTabToUI() {
-        const tab = getActiveTab();
-        input.value = tab.query || '';
-        clearBtn.classList.toggle('hidden', !input.value);
-        if (tab.status) {
-          statusBox.classList.remove('opacity-0');
-          statusBox.classList.add('opacity-100');
-          statusText.textContent = tab.status;
-        } else {
-          statusBox.classList.remove('opacity-100');
-          statusBox.classList.add('opacity-0');
-          statusText.textContent = '';
-        }
-        appleLoader.classList.add('hidden');
-      }
-
-      function createTab() {
-        tabCounter += 1;
-        const newTab = {
-          id: `tab-${tabCounter}`,
-          title: 'New Tab',
-          query: '',
-          url: '',
-          status: '',
-        };
-        tabs.push(newTab);
-        activeTabId = newTab.id;
-        renderTabs();
-        syncTabToUI();
-        input.focus();
-      }
-
-      function switchTab(id) {
-        if (activeTimer) {
-          clearTimeout(activeTimer);
-          submitBtn.disabled = false;
-          btnLabel.textContent = 'Go';
-        }
-        activeTabId = id;
-        renderTabs();
-        syncTabToUI();
-      }
-
-      function closeTab(id) {
-        const idx = tabs.findIndex((t) => t.id === id);
-        if (idx === -1) return;
-        tabs.splice(idx, 1);
-        if (tabs.length === 0) {
-          createTab();
-          return;
-        }
-        if (activeTabId === id) {
-          activeTabId = tabs[Math.max(0, idx - 1)].id;
-        }
-        renderTabs();
-        syncTabToUI();
-      }
-
-      function resolveDestination(rawQuery) {
-        const trimmed = rawQuery.trim();
-        if (!trimmed) return null;
-        const hasProtocol = /^https?:\/\//i.test(trimmed);
-        const looksLikeDomain = !trimmed.includes(' ') && trimmed.includes('.');
-        if (hasProtocol) return trimmed;
-        if (looksLikeDomain) return 'https://' + trimmed;
-        return 'https://www.google.com/search?q=' + encodeURIComponent(trimmed);
-      }
-
-      function launchProxySession(rawQuery, labelOverride) {
-        const targetUrl = resolveDestination(rawQuery);
-        const tab = getActiveTab();
-
-        if (!targetUrl) {
-          statusBox.classList.remove('opacity-0');
-          statusBox.classList.add('opacity-100');
-          appleLoader.classList.add('hidden');
-          statusText.textContent = 'Enter a destination URL or search term to continue.';
-          input.focus();
-          return;
-        }
-
-        if (activeTimer) clearTimeout(activeTimer);
-
-        const tabTitle = labelOverride || (() => {
+      async function detectAndMountPreview() {
+        // If opened on the same origin as the Express proxy server, load "/" directly
+        if (window.location.protocol.startsWith("http")) {
           try {
-            return new URL(targetUrl).hostname.replace(/^www\./, '');
-          } catch {
-            return rawQuery.trim();
-          }
-        })();
+            const probe = await fetch("/uv/uv.config.js", { method: "HEAD" });
+            if (probe.ok) {
+              loadTarget("/");
+              return;
+            }
+          } catch {}
+        }
 
-        tab.title = tabTitle;
-        tab.query = rawQuery.trim();
-        tab.url = targetUrl;
-        renderTabs();
+        // Otherwise (standalone file:// or external preview), connect to the live working proxy server
+        controls.classList.remove("hidden");
+        controls.classList.add("flex");
 
-        submitBtn.disabled = true;
-        btnLabel.textContent = 'Loading';
-        statusBox.classList.remove('opacity-0');
-        statusBox.classList.add('opacity-100');
-        appleLoader.classList.remove('hidden');
-        statusText.textContent = `Connecting to ${tabTitle} privately...`;
-
-        activeTimer = setTimeout(() => {
-          appleLoader.classList.add('hidden');
-          tab.status = `Connected to ${tabTitle} (${targetUrl})`;
-          statusText.textContent = tab.status;
-          submitBtn.disabled = false;
-          btnLabel.textContent = 'Go';
-        }, 1200);
+        const saved = localStorage.getItem("cglibrary_preview_server") || DEV_URL;
+        if (saved !== DEV_URL && saved !== SHARED_URL) {
+          const opt = document.createElement("option");
+          opt.value = saved;
+          opt.textContent = saved;
+          opt.className = "bg-[#0f1c31]";
+          serverSelect.insertBefore(opt, serverSelect.lastElementChild);
+        }
+        serverSelect.value = saved;
+        loadTarget(saved);
       }
 
-      newTabBtn.addEventListener('click', createTab);
-
-      input.addEventListener('input', () => {
-        const tab = getActiveTab();
-        tab.query = input.value;
-        clearBtn.classList.toggle('hidden', !input.value);
+      serverSelect.addEventListener("change", () => {
+        if (serverSelect.value === "custom") {
+          const custom = prompt("Enter your running Xylara / cgLibrary server URL:", DEV_URL);
+          if (custom && custom.trim()) {
+            const clean = custom.trim().endsWith("/") ? custom.trim() : custom.trim() + "/";
+            localStorage.setItem("cglibrary_preview_server", clean);
+            const opt = document.createElement("option");
+            opt.value = clean;
+            opt.textContent = clean;
+            opt.className = "bg-[#0f1c31]";
+            serverSelect.insertBefore(opt, serverSelect.lastElementChild);
+            serverSelect.value = clean;
+            loadTarget(clean);
+          } else {
+            serverSelect.value = localStorage.getItem("cglibrary_preview_server") || DEV_URL;
+          }
+          return;
+        }
+        localStorage.setItem("cglibrary_preview_server", serverSelect.value);
+        loadTarget(serverSelect.value);
       });
 
-      clearBtn.addEventListener('click', () => {
-        const tab = getActiveTab();
-        tab.query = '';
-        input.value = '';
-        clearBtn.classList.add('hidden');
-        input.focus();
-      });
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        launchProxySession(input.value);
-      });
-
-      proxyTiles.forEach((tile) => {
-        tile.addEventListener('click', () => {
-          const url = tile.getAttribute('data-proxy-url');
-          const name = tile.getAttribute('data-proxy-name');
-          input.value = url;
-          clearBtn.classList.remove('hidden');
-          launchProxySession(url, name);
-        });
-      });
-
-      renderTabs();
-      syncTabToUI();
+      detectAndMountPreview();
     })();
   </script>
 </body>
